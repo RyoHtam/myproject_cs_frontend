@@ -1,0 +1,286 @@
+﻿<Window x:Class="DainichiWpf04.RefResistDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="測定前点検" SizeToContent="WidthAndHeight"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize" ShowInTaskbar="False">
+    <Window.Resources>
+
+        <Style x:Key="RoundedButtonAnimated" TargetType="Button">
+            <Setter Property="Background" Value="#4F8EF7"/>
+            <Setter Property="Foreground" Value="Black"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="Padding" Value="14,10"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid x:Name="Root" SnapsToDevicePixels="True">
+                            <!-- 影だけ担当 -->
+                            <Border x:Name="ShadowHost"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="14"
+                            IsHitTestVisible="False">
+                                <Border.Effect>
+                                    <DropShadowEffect x:Name="shadow"
+                                              BlurRadius="10"
+                                              ShadowDepth="2"
+                                              Opacity="0.25"/>
+                                </Border.Effect>
+                            </Border>
+
+                            <!-- 本体 -->
+                            <Border x:Name="Bg"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="14"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}">
+                                <Border.RenderTransform>
+                                    <TransformGroup>
+                                        <ScaleTransform x:Name="scale" ScaleX="1" ScaleY="1"/>
+                                        <TranslateTransform x:Name="move" Y="0"/>
+                                    </TransformGroup>
+                                </Border.RenderTransform>
+
+                                <ContentPresenter Margin="{TemplateBinding Padding}"
+                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          TextElement.FontSize="{TemplateBinding FontSize}"
+                                          TextElement.Foreground="{TemplateBinding Foreground}"/>
+                            </Border>
+
+                            <!-- 状態アニメ -->
+                            <VisualStateManager.VisualStateGroups>
+                                <VisualStateGroup x:Name="CommonStates">
+                                    <VisualState x:Name="Normal"/>
+                                    <VisualState x:Name="MouseOver">
+                                        <Storyboard>
+                                            <ColorAnimation Storyboard.TargetName="Bg"
+                                                    Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)"
+                                                    To="#5FA0FF" Duration="0:0:0.10"/>
+                                            <DoubleAnimation Storyboard.TargetName="shadow"
+                                                     Storyboard.TargetProperty="Opacity"
+                                                     To="0.35" Duration="0:0:0.10"/>
+                                        </Storyboard>
+                                    </VisualState>
+                                    <VisualState x:Name="Pressed">
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="scale" Storyboard.TargetProperty="ScaleX" To="0.97" Duration="0:0:0.06"/>
+                                            <DoubleAnimation Storyboard.TargetName="scale" Storyboard.TargetProperty="ScaleY" To="0.97" Duration="0:0:0.06"/>
+                                            <DoubleAnimation Storyboard.TargetName="move" Storyboard.TargetProperty="Y" To="1.5" Duration="0:0:0.06"/>
+                                            <DoubleAnimation Storyboard.TargetName="shadow" Storyboard.TargetProperty="BlurRadius" To="12" Duration="0:0:0.06"/>
+                                            <DoubleAnimation Storyboard.TargetName="shadow" Storyboard.TargetProperty="Opacity" To="0.45" Duration="0:0:0.06"/>
+                                            <ColorAnimation Storyboard.TargetName="Bg" Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)" To="#3E7EE0" Duration="0:0:0.06"/>
+                                        </Storyboard>
+                                    </VisualState>
+                                    <VisualState x:Name="Disabled">
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetProperty="Opacity" To="0.6" Duration="0:0:0.1"/>
+                                        </Storyboard>
+                                    </VisualState>
+                                </VisualStateGroup>
+                            </VisualStateManager.VisualStateGroups>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!-- 入力欄の共通スタイル（中央寄せ・固定高さ） -->
+        <Style TargetType="TextBox">
+            <Setter Property="Height" Value="26"/>
+            <Setter Property="Width" Value="90"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="HorizontalContentAlignment" Value="Right"/>
+            <Setter Property="Margin" Value="0,0,6,0"/>
+        </Style>
+        <Style TargetType="Button" x:Key="SmallBtn">
+            <Setter Property="Height" Value="26"/>
+            <Setter Property="Width"  Value="60"/>
+            <Setter Property="Margin" Value="6,0,0,0"/>
+        </Style>
+        <!-- 1行の上下余白だけを付ける（ColumnDefinitions は各行に直書き） -->
+        <Style x:Key="RowGrid" TargetType="Grid">
+            <Setter Property="Margin" Value="0,4,0,4"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- 抵抗選択 -->
+        <GroupBox Header="抵抗選択" Grid.Row="0" Margin="0,0,0,8">
+            <StackPanel Orientation="Horizontal" Margin="10" VerticalAlignment="Center">
+                <RadioButton x:Name="Rb100G"    Content="100GΩ"    IsChecked="True"  Margin="0,0,16,0"/>
+                <RadioButton x:Name="Rb1000G"   Content="1000GΩ"   Margin="0,0,16,0"/>
+                <RadioButton x:Name="Rb10000G"  Content="10000GΩ"/>
+            </StackPanel>
+        </GroupBox>
+
+        <!-- 抵抗測定 -->
+        <GroupBox Header="抵抗測定" Grid.Row="1">
+            <Grid Margin="10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- 左 1～5 -->
+                <StackPanel Grid.Column="0">
+                    <!-- No.1 -->
+                    <Grid Style="{StaticResource RowGrid}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="50"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="38"/>
+                            <ColumnDefinition Width="70"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="No. 1" VerticalAlignment="Center"/>
+                        <TextBox x:Name="TbR1" Grid.Column="1"/>
+                        <TextBlock Grid.Column="2" Text="GΩ" VerticalAlignment="Center"/>
+                        <Button Grid.Column="3" Content="測定" Style="{StaticResource RoundedButtonAnimated}" Background="#FFBABBBB" Tag="1" Click="Measure_Click"/>
+                    </Grid>
+                    <!-- No.2 -->
+                    <Grid Style="{StaticResource RowGrid}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="50"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="38"/>
+                            <ColumnDefinition Width="70"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="No. 2" VerticalAlignment="Center"/>
+                        <TextBox x:Name="TbR2" Grid.Column="1"/>
+                        <TextBlock Grid.Column="2" Text="GΩ" VerticalAlignment="Center"/>
+                        <Button Grid.Column="3" Content="測定" Style="{StaticResource RoundedButtonAnimated}" Background="#FFBABBBB" Tag="2" Click="Measure_Click"/>
+                    </Grid>
+                    <!-- No.3 -->
+                    <Grid Style="{StaticResource RowGrid}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="50"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="38"/>
+                            <ColumnDefinition Width="70"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="No. 3" VerticalAlignment="Center"/>
+                        <TextBox x:Name="TbR3" Grid.Column="1"/>
+                        <TextBlock Grid.Column="2" Text="GΩ" VerticalAlignment="Center"/>
+                        <Button Grid.Column="3" Content="測定" Style="{StaticResource RoundedButtonAnimated}" Background="#FFBABBBB" Tag="3" Click="Measure_Click"/>
+                    </Grid>
+                    <!-- No.4 -->
+                    <Grid Style="{StaticResource RowGrid}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="50"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="38"/>
+                            <ColumnDefinition Width="70"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="No. 4" VerticalAlignment="Center"/>
+                        <TextBox x:Name="TbR4" Grid.Column="1"/>
+                        <TextBlock Grid.Column="2" Text="GΩ" VerticalAlignment="Center"/>
+                        <Button Grid.Column="3" Content="測定" Style="{StaticResource RoundedButtonAnimated}" Background="#FFBABBBB" Tag="4" Click="Measure_Click"/>
+                    </Grid>
+                    <!-- No.5 -->
+                    <Grid Style="{StaticResource RowGrid}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="50"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="38"/>
+                            <ColumnDefinition Width="70"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="No. 5" VerticalAlignment="Center"/>
+                        <TextBox x:Name="TbR5" Grid.Column="1"/>
+                        <TextBlock Grid.Column="2" Text="GΩ" VerticalAlignment="Center"/>
+                        <Button Grid.Column="3" Content="測定" Style="{StaticResource RoundedButtonAnimated}" Background="#FFBABBBB" Tag="5" Click="Measure_Click"/>
+                    </Grid>
+                </StackPanel>
+
+                <!-- 右 6～10 -->
+                <StackPanel Grid.Column="2">
+                    <!-- No.6 -->
+                    <Grid Style="{StaticResource RowGrid}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="50"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="38"/>
+                            <ColumnDefinition Width="70"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="No. 6" VerticalAlignment="Center"/>
+                        <TextBox x:Name="TbR6" Grid.Column="1"/>
+                        <TextBlock Grid.Column="2" Text="GΩ" VerticalAlignment="Center"/>
+                        <Button Grid.Column="3" Content="測定" Style="{StaticResource RoundedButtonAnimated}" Background="#FFBABBBB" Tag="6" Click="Measure_Click"/>
+                    </Grid>
+                    <!-- No.7 -->
+                    <Grid Style="{StaticResource RowGrid}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="50"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="38"/>
+                            <ColumnDefinition Width="70"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="No. 7" VerticalAlignment="Center"/>
+                        <TextBox x:Name="TbR7" Grid.Column="1"/>
+                        <TextBlock Grid.Column="2" Text="GΩ" VerticalAlignment="Center"/>
+                        <Button Grid.Column="3" Content="測定" Style="{StaticResource RoundedButtonAnimated}" Background="#FFBABBBB" Tag="7" Click="Measure_Click"/>
+                    </Grid>
+                    <!-- No.8 -->
+                    <Grid Style="{StaticResource RowGrid}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="50"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="38"/>
+                            <ColumnDefinition Width="70"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="No. 8" VerticalAlignment="Center"/>
+                        <TextBox x:Name="TbR8" Grid.Column="1"/>
+                        <TextBlock Grid.Column="2" Text="GΩ" VerticalAlignment="Center"/>
+                        <Button Grid.Column="3" Content="測定" Style="{StaticResource RoundedButtonAnimated}" Background="#FFBABBBB" Tag="8" Click="Measure_Click"/>
+                    </Grid>
+                    <!-- No.9 -->
+                    <Grid Style="{StaticResource RowGrid}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="50"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="38"/>
+                            <ColumnDefinition Width="70"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="No. 9" VerticalAlignment="Center"/>
+                        <TextBox x:Name="TbR9" Grid.Column="1"/>
+                        <TextBlock Grid.Column="2" Text="GΩ" VerticalAlignment="Center"/>
+                        <Button Grid.Column="3" Content="測定" Style="{StaticResource RoundedButtonAnimated}" Background="#FFBABBBB" Tag="9" Click="Measure_Click"/>
+                    </Grid>
+                    <!-- No.10 -->
+                    <Grid Style="{StaticResource RowGrid}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="50"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="38"/>
+                            <ColumnDefinition Width="70"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="No. 10" VerticalAlignment="Center"/>
+                        <TextBox x:Name="TbR10" Grid.Column="1"/>
+                        <TextBlock Grid.Column="2" Text="GΩ" VerticalAlignment="Center"/>
+                        <Button Grid.Column="3" Content="測定" Style="{StaticResource RoundedButtonAnimated}" Background="#FFBABBBB" Tag="10" Click="Measure_Click"/>
+                    </Grid>
+                </StackPanel>
+            </Grid>
+        </GroupBox>
+
+        <!-- 注意書き -->
+        <Border Grid.Row="2" Margin="0,8,0,0" BorderBrush="#3b6cff" BorderThickness="1">
+            <TextBlock Text="※基準抵抗を接続して「測定」ボタンを押してください"
+                       Foreground="#3b6cff" FontWeight="Bold"
+                       Padding="8" TextAlignment="Center"/>
+        </Border>
+
+        <!-- 閉じる -->
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
+            <Button Content="閉じる" Width="100" IsCancel="True" Style="{StaticResource RoundedButtonAnimated}" Background="#FFBABBBB" Click="Close_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

@@ -1,0 +1,106 @@
+﻿<Window x:Class="DainichiWpf04.ScaleDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="抵抗残率グラフ　スケール設定（%）" SizeToContent="WidthAndHeight"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        ShowInTaskbar="False" Width="246">
+
+    <Window.Resources>
+        <Style x:Key="RoundedButtonAnimated" TargetType="Button">
+            <Setter Property="Background" Value="#4F8EF7"/>
+            <Setter Property="Foreground" Value="Black"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="Padding" Value="14,10"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid x:Name="Root" SnapsToDevicePixels="True">
+                            <!-- 影だけ担当 -->
+                            <Border x:Name="ShadowHost"
+                                   Background="{TemplateBinding Background}"
+                                   CornerRadius="14"
+                                   IsHitTestVisible="False">
+                                <Border.Effect>
+                                    <DropShadowEffect x:Name="shadow"
+                                                     BlurRadius="10"
+                                                     ShadowDepth="2"
+                                                     Opacity="0.25"/>
+                                </Border.Effect>
+                            </Border>
+
+                            <!-- 本体 -->
+                            <Border x:Name="Bg"
+                                   Background="{TemplateBinding Background}"
+                                   CornerRadius="14"
+                                   BorderBrush="{TemplateBinding BorderBrush}"
+                                   BorderThickness="{TemplateBinding BorderThickness}">
+                                <Border.RenderTransform>
+                                    <TransformGroup>
+                                        <ScaleTransform x:Name="scale" ScaleX="1" ScaleY="1"/>
+                                        <TranslateTransform x:Name="move" Y="0"/>
+                                    </TransformGroup>
+                                </Border.RenderTransform>
+
+                                <ContentPresenter Margin="{TemplateBinding Padding}"
+                                                 HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                 VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                 TextElement.FontSize="{TemplateBinding FontSize}"
+                                                 TextElement.Foreground="{TemplateBinding Foreground}"/>
+                            </Border>
+
+                            <!-- 状態アニメ -->
+                            <VisualStateManager.VisualStateGroups>
+                                <VisualStateGroup x:Name="CommonStates">
+                                    <VisualState x:Name="Normal"/>
+                                    <VisualState x:Name="MouseOver">
+                                        <Storyboard>
+                                            <ColorAnimation Storyboard.TargetName="Bg"
+                                                           Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)"
+                                                           To="#5FA0FF" Duration="0:0:0.10"/>
+                                            <DoubleAnimation Storyboard.TargetName="shadow"
+                                                            Storyboard.TargetProperty="Opacity"
+                                                            To="0.35" Duration="0:0:0.10"/>
+                                        </Storyboard>
+                                    </VisualState>
+                                    <VisualState x:Name="Pressed">
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="scale" Storyboard.TargetProperty="ScaleX" To="0.97" Duration="0:0:0.06"/>
+                                            <DoubleAnimation Storyboard.TargetName="scale" Storyboard.TargetProperty="ScaleY" To="0.97" Duration="0:0:0.06"/>
+                                            <DoubleAnimation Storyboard.TargetName="move" Storyboard.TargetProperty="Y" To="1.5" Duration="0:0:0.06"/>
+                                            <DoubleAnimation Storyboard.TargetName="shadow" Storyboard.TargetProperty="BlurRadius" To="12" Duration="0:0:0.06"/>
+                                            <DoubleAnimation Storyboard.TargetName="shadow" Storyboard.TargetProperty="Opacity" To="0.45" Duration="0:0:0.06"/>
+                                            <ColorAnimation Storyboard.TargetName="Bg" Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)" To="#3E7EE0" Duration="0:0:0.06"/>
+                                        </Storyboard>
+                                    </VisualState>
+                                    <VisualState x:Name="Disabled">
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetProperty="Opacity" To="0.6" Duration="0:0:0.1"/>
+                                        </Storyboard>
+                                    </VisualState>
+                                </VisualStateGroup>
+                            </VisualStateManager.VisualStateGroups>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+    
+    <StackPanel Margin="16">
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+            <TextBlock Text="最小値(%)" VerticalAlignment="Center" Width="80"/>
+            <TextBox x:Name="MinBox" Width="100" Height="28" Text="0" FontSize="16"/>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <TextBlock Text="最大値(%)" VerticalAlignment="Center" Width="80"/>
+            <TextBox x:Name="MaxBox" Width="100" Height="28" Text="200" FontSize="16"/>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,12,0,0">
+            <Button Content="OK" Width="88" Margin="0,0,8,0" Click="Ok_Click" Style="{StaticResource RoundedButtonAnimated}" Background="{DynamicResource {x:Static SystemColors.ActiveBorderBrushKey}}"/>
+            <Button Content="キャンセル" Width="88" IsCancel="True" Click="Cancel_Click" Style="{StaticResource RoundedButtonAnimated}" Background="{DynamicResource {x:Static SystemColors.ActiveBorderBrushKey}}"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

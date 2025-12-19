@@ -1,0 +1,174 @@
+﻿<Window x:Class="DainichiWpf04.Sm7110TestDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="SM7110動作テスト"
+        SizeToContent="WidthAndHeight"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False">
+
+    <!-- ★ ボタンの角丸＋押下アニメ＋影 ★ -->
+    <Window.Resources>
+
+        <Style TargetType="TextBox">
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Height" Value="28"/>
+        </Style>
+
+        <!-- ComboBox の文字を縦センター＆高さ統一（担当者コンボ等） -->
+        <Style TargetType="ComboBox">
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Height" Value="28"/>
+        </Style>
+
+        <!-- ラジオボタン行で使う StackPanel を縦センターに（必要箇所に適用） -->
+        <Style x:Key="RowCenterStack" TargetType="StackPanel">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Orientation" Value="Horizontal"/>
+        </Style>
+
+        <!--ボタンの角を丸くして押すアニメーションを追加-->
+        <Style x:Key="RoundedButtonAnimated" TargetType="Button">
+            <Setter Property="Background" Value="#4F8EF7"/>
+            <Setter Property="Foreground" Value="Black"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="Padding" Value="14,10"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid x:Name="Root" SnapsToDevicePixels="True">
+                            <!-- 影だけ担当 -->
+                            <Border x:Name="ShadowHost"
+                                 Background="{TemplateBinding Background}"
+                                 CornerRadius="14"
+                                 IsHitTestVisible="False">
+                                <Border.Effect>
+                                    <DropShadowEffect x:Name="shadow"
+                                                   BlurRadius="10"
+                                                   ShadowDepth="2"
+                                                   Opacity="0.25"/>
+                                </Border.Effect>
+                            </Border>
+
+                            <!-- 本体 -->
+                            <Border x:Name="Bg"
+                                 Background="{TemplateBinding Background}"
+                                 CornerRadius="14"
+                                 BorderBrush="{TemplateBinding BorderBrush}"
+                                 BorderThickness="{TemplateBinding BorderThickness}">
+                                <Border.RenderTransform>
+                                    <TransformGroup>
+                                        <ScaleTransform x:Name="scale" ScaleX="1" ScaleY="1"/>
+                                        <TranslateTransform x:Name="move" Y="0"/>
+                                    </TransformGroup>
+                                </Border.RenderTransform>
+
+                                <ContentPresenter Margin="{TemplateBinding Padding}"
+                                               HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                               VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                               TextElement.FontSize="{TemplateBinding FontSize}"
+                                               TextElement.Foreground="{TemplateBinding Foreground}"/>
+                            </Border>
+
+                            <!-- 状態アニメ -->
+                            <VisualStateManager.VisualStateGroups>
+                                <VisualStateGroup x:Name="CommonStates">
+                                    <VisualState x:Name="Normal"/>
+                                    <VisualState x:Name="MouseOver">
+                                        <Storyboard>
+                                            <ColorAnimation Storyboard.TargetName="Bg"
+                                                         Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)"
+                                                         To="#5FA0FF" Duration="0:0:0.10"/>
+                                            <DoubleAnimation Storyboard.TargetName="shadow"
+                                                          Storyboard.TargetProperty="Opacity"
+                                                          To="0.35" Duration="0:0:0.10"/>
+                                        </Storyboard>
+                                    </VisualState>
+                                    <VisualState x:Name="Pressed">
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="scale" Storyboard.TargetProperty="ScaleX" To="0.97" Duration="0:0:0.06"/>
+                                            <DoubleAnimation Storyboard.TargetName="scale" Storyboard.TargetProperty="ScaleY" To="0.97" Duration="0:0:0.06"/>
+                                            <DoubleAnimation Storyboard.TargetName="move" Storyboard.TargetProperty="Y" To="1.5" Duration="0:0:0.06"/>
+                                            <DoubleAnimation Storyboard.TargetName="shadow" Storyboard.TargetProperty="BlurRadius" To="12" Duration="0:0:0.06"/>
+                                            <DoubleAnimation Storyboard.TargetName="shadow" Storyboard.TargetProperty="Opacity" To="0.45" Duration="0:0:0.06"/>
+                                            <ColorAnimation Storyboard.TargetName="Bg" Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)" To="#3E7EE0" Duration="0:0:0.06"/>
+                                        </Storyboard>
+                                    </VisualState>
+                                    <VisualState x:Name="Disabled">
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetProperty="Opacity" To="0.6" Duration="0:0:0.1"/>
+                                        </Storyboard>
+                                    </VisualState>
+                                </VisualStateGroup>
+                            </VisualStateManager.VisualStateGroups>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!--ボタン設定　ここまで-->
+    </Window.Resources>
+
+    <Border Padding="12">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="10"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="8"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="14"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- 上段：チャンネル選択と操作ボタン -->
+            <GroupBox Header="">
+                <Grid Margin="6,6,6,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="20"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="24"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="8"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <RadioButton x:Name="RbCh1" Content="超絶縁計（CH1）" IsChecked="True" VerticalAlignment="Center" />
+                    <RadioButton x:Name="RbCh6" Content="超絶縁計（CH6）" Grid.Column="2" VerticalAlignment="Center"/>
+
+                    <Button x:Name="BtnContactCheck" Grid.Column="4" Width="92" Height="40"
+                            Content="接触チェック" Click="BtnContactCheck_Click" Style="{StaticResource RoundedButtonAnimated}" Background="#FFBABBBB"/>
+                    <Button x:Name="BtnMeasure" Grid.Column="6" Width="92" Height="40"
+                            Content="試料測定" Style="{StaticResource RoundedButtonAnimated}" Background="#FFBABBBB" Click="BtnMeasure_Click" IsEnabled="False"/>
+                </Grid>
+            </GroupBox>
+
+            <!-- 受信データ -->
+            <Grid Grid.Row="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="8"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Text="受信データ" VerticalAlignment="Center"/>
+                <TextBox x:Name="TxtRecv" Grid.Column="2" Height="26" IsReadOnly="True"
+                         Text="-" Margin="0,0,0,0"/>
+            </Grid>
+
+            <!-- 注意書き -->
+            <TextBlock Grid.Row="4" Text="※ 試料をNo.1にセットしてください。"
+                       Foreground="Blue" FontWeight="SemiBold"/>
+
+            <!-- OK/キャンセル -->
+            <StackPanel Grid.Row="6" Orientation="Horizontal" HorizontalAlignment="Center">
+                <Button Content="OK" Width="100" Margin="0,0,10,0" IsDefault="True" Click="Ok_Click" Style="{StaticResource RoundedButtonAnimated}" Background="#FFBABBBB"/>
+                <Button Content="キャンセル" Width="100" IsCancel="True" Style="{StaticResource RoundedButtonAnimated}" Background="#FFBABBBB"/>
+            </StackPanel>
+        </Grid>
+    </Border>
+</Window>
